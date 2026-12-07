@@ -1,13 +1,16 @@
 from fastapi import FastAPI
-
-app = FastAPI()
-
-
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
+import os
 
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
+async def mandarMensagem (mensagem : str):
+    try:
+        @app.post(os.getenv("NVIDIA_API_KEY"), json={"message":mensagem})
+        res = await requests.post(NVIDIA_API_KEY, json={"message":mensagem})
+        return res.json()  
+    except Exception as e:
+        return {"error": str(e)}
+
+
+
+
+mandarMensagem("qual o tempo de hoje?")
