@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./back
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./back:/app
+
+  frontend:
+    build: ./front
+    ports:
+      - "127.0.0.1:4200:4200"
+    volumes:
+      - ./front/src:/app/src
