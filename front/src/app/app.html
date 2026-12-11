@@ -9,176 +9,22 @@
   }
 
   <aside
-    id="history"
-    aria-label="Histórico de conversas"
-    class="fixed inset-y-0 left-0 z-20 flex w-64 shrink-0 flex-col bg-[#252721] px-4 py-6 text-stone-100 transition-transform md:visible md:static md:translate-x-0"
-    [class.-translate-x-full]="!sidebarOpen()"
-    [class.invisible]="!sidebarOpen()"
-  >
-    <div class="mb-9 flex items-center gap-3 px-2">
-      <span
-        aria-hidden="true"
-        class="grid size-9 place-items-center rounded-xl bg-[#f5a778] text-xl text-[#252721]"
-        >✳</span
-      >
-      <span class="text-lg font-semibold tracking-tight">Ponto IA</span>
+      id="histórico"
+      class="h-auto w-[250px] bg-[#252721]"
+    >
+    
+    <div class="text-white text-center ht-[50px]">
+      <h2>Ponto de IA</h2>
     </div>
 
-    <button
-      type="button"
-      (click)="selectConversation(null)"
-      class="flex w-full items-center gap-3 rounded-xl bg-white/10 px-3 py-2.5 text-left text-sm font-medium hover:bg-white/20"
-    >
-      <span aria-hidden="true" class="text-lg leading-none text-[#f5a778]">+</span> Nova conversa
-    </button>
 
-    <nav aria-label="Conversas" class="mt-8 min-h-0 overflow-y-auto">
-      <h2 class="mb-2 px-3 text-xs font-semibold tracking-wide text-stone-400">Conversas</h2>
-      @for (conversation of conversations(); track conversation.id) {
-        <button
-          type="button"
-          (click)="selectConversation(conversation.id)"
-          [attr.aria-current]="activeId() === conversation.id ? 'true' : null"
-          class="block w-full truncate rounded-lg px-3 py-2 text-left text-sm text-stone-200 hover:bg-white/10 aria-[current=true]:bg-white/15"
-        >
-          {{ conversation.title }}
-        </button>
-      } @empty {
-        <p class="px-3 py-2 text-sm text-stone-400">Nenhuma conversa ainda</p>
-      }
-    </nav>
+
+
   </aside>
 
-  <main class="flex min-w-0 flex-1 flex-col">
-    <header class="flex h-16 shrink-0 items-center gap-3 border-b border-stone-200 px-4 sm:px-8">
-      <button
-        type="button"
-        aria-controls="history"
-        [attr.aria-expanded]="sidebarOpen()"
-        aria-label="Abrir histórico"
-        (click)="sidebarOpen.set(true)"
-        class="grid size-9 shrink-0 place-items-center rounded-lg border border-stone-200 hover:bg-stone-200 md:hidden"
-      >
-        <span aria-hidden="true">☰</span>
-      </button>
-      <p class="truncate text-sm font-medium text-stone-600">
-        {{ active()?.title ?? 'Nova conversa' }}
-      </p>
-    </header>
 
-    @if (active(); as conversation) {
-      <section
-        aria-label="Mensagens"
-        role="log"
-        class="min-h-0 flex-1 overflow-y-auto px-4 sm:px-8"
-      >
-        <div class="mx-auto flex max-w-3xl flex-col gap-7 py-8">
-          @for (message of conversation.messages; track $index) {
-            @if (message.role === 'user') {
-              <article
-                class="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-[#eae6df] px-4 py-3"
-              >
-                <h2 class="sr-only">Você</h2>
-                <p class="whitespace-pre-wrap wrap-anywhere text-[15px] leading-7">
-                  {{ message.content }}
-                </p>
-              </article>
-            } @else {
-              <article class="flex items-start gap-3">
-                <span
-                  aria-hidden="true"
-                  class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f5a778]"
-                  >✳</span
-                >
-                <div class="min-w-0">
-                  <h2 class="text-sm font-semibold">Ponto IA</h2>
-                  <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-[15px] leading-7">
-                    {{ message.content }}
-                  </p>
-                </div>
-              </article>
-            }
-          }
-          @if (conversation.pending) {
-            <p class="text-sm text-stone-600">Gerando resposta…</p>
-          }
-          @if (conversation.error) {
-            <div
-              class="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-950"
-            >
-              <p>{{ conversation.error }}</p>
-              <button
-                type="button"
-                (click)="retry()"
-                class="mt-2 font-semibold underline underline-offset-4"
-              >
-                Tentar novamente
-              </button>
-            </div>
-          }
-          <div #bottom></div>
-        </div>
-      </section>
-    } @else {
-      <section
-        aria-labelledby="welcome"
-        class="grid min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-8"
-      >
-        <div class="m-auto w-full max-w-3xl">
-          <span
-            aria-hidden="true"
-            class="mb-5 grid size-14 place-items-center rounded-2xl bg-[#f5a778] text-3xl"
-            >✳</span
-          >
-          <h1 id="welcome" class="font-serif text-4xl tracking-tight sm:text-6xl">
-            Como posso ajudar?
-          </h1>
-          <div class="mt-6 grid gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3">
-            @for (suggestion of suggestions; track suggestion.title) {
-              <button
-                type="button"
-                (click)="draft.set(suggestion.prompt); composer.focus()"
-                class="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-3 text-left text-sm font-medium hover:border-orange-300 hover:bg-orange-50 sm:flex-col sm:items-start sm:py-4"
-              >
-                <span aria-hidden="true" class="text-xl leading-none text-orange-700">{{
-                  suggestion.icon
-                }}</span>
-                {{ suggestion.title }}
-              </button>
-            }
-          </div>
-        </div>
-      </section>
-    }
+  <main>
 
-    <footer class="shrink-0 px-4 pb-4 sm:px-8 sm:pb-6">
-      <form
-        (submit)="$event.preventDefault(); send()"
-        class="mx-auto flex max-w-3xl items-end gap-3 rounded-2xl border border-stone-300 bg-white p-2 shadow-sm focus-within:border-orange-500"
-      >
-        <textarea
-          #composer
-          aria-label="Mensagem"
-          placeholder="Escreva uma mensagem…"
-          rows="2"
-          class="max-h-40 min-w-0 flex-1 resize-none rounded-xl px-3 py-2 text-base leading-6 outline-none placeholder:text-stone-500"
-          [value]="draft()"
-          (input)="draft.set(composer.value)"
-          (keydown)="handleEnter($event)"
-        ></textarea>
-        <button
-          type="submit"
-          aria-label="Enviar mensagem"
-          [disabled]="!draft().trim() || !!active()?.pending || !!active()?.error"
-          class="grid size-11 shrink-0 place-items-center rounded-xl bg-[#292b24] text-xl text-white hover:bg-[#42453a] disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
-        >
-          <span aria-hidden="true">↑</span>
-        </button>
-      </form>
-      <p class="mx-auto mt-2 hidden max-w-3xl text-xs text-stone-600 sm:block">
-        Enter envia · Shift + Enter quebra a linha
-      </p>
-    </footer>
   </main>
 </div>
 
