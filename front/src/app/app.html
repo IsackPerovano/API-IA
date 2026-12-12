@@ -1,4 +1,4 @@
-<div class="flex h-dvh overflow-hidden bg-[#f8f7f4] text-[#272624] selection:bg-orange-200">
+<div class="flex h-dvh overflow-hidden bg-[#252721] text-[white] selection:bg-orange-200">
   @if (sidebarOpen()) {
     <button
       type="button"
@@ -10,20 +10,23 @@
 
   <aside
       id="histórico"
-      class="h-auto w-[250px] bg-[#252721]"
+      class="h-auto w-65 bg-[#252721] border-r-[0.2px] border-orange-400"
     >
     
-    <div class="text-white text-center ht-[50px]">
+    <div class="mt-7.5 text-[20px] font-bold text-left pl-5">
       <h2>Ponto de IA</h2>
     </div>
 
-
-
+    <button class="flex w-[100%] mt-10 text-[20px] border p-3 rounded-2xl">
+      <h3 class="text-orange-400 pr-3 ">+</h3>
+      <h3>Nova conversa</h3>
+    </button>
+    
 
   </aside>
 
 
-  <main>
+  <main class="bg-[#252721]">
 
   </main>
 </div>
