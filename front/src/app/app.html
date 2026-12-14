@@ -3,32 +3,74 @@
     <button
       type="button"
       aria-label="Fechar histórico"
-      class="fixed inset-0 z-10 bg-black/40 md:hidden"
+      class=" bg-black/40 md:hidden"
       (click)="sidebarOpen.set(false)"
     ></button>
   }
 
   <aside
       id="histórico"
-      class="h-auto w-65 bg-[#252721] border-r-[0.2px] border-orange-400"
+      class="h-auto w-65 overflow-y-auto bg-[#252721] border-r-[0.2px] border-orange-400"
     >
     
     <div class="mt-7.5 text-[20px] font-bold text-left pl-5">
       <h2>Ponto de IA</h2>
     </div>
 
-    <button class="flex w-[100%] mt-10 text-[20px] border p-3 rounded-2xl">
-      <h3 class="text-orange-400 pr-3 ">+</h3>
+    <button (click)="abrirConversa(null)" class="group flex w-[90%] mt-10 text-[20px]  p-3 rounded-2xl bg-amber bg-[#3a3c37] transition duration-200 hover:bg-orange-400
+     hover:text-[#3a3c37]">
+      <h3 class="text-orange-400 pr-3 group-hover:text-[#3a3c37]">+</h3>
       <h3>Nova conversa</h3>
     </button>
-    
 
+    @for (conversa of conversas(); track conversa) {
+      <button
+        class="mt-2 block w-[90%] truncate rounded-xl p-3 text-left hover:bg-[#3a3c37]"
+        [class.text-orange-400]="indiceAtivo() === $index"
+        (click)="abrirConversa($index)"
+      >{{ conversa[0] }}</button>
+    }
   </aside>
 
 
-  <main class="bg-[#252721]">
+  <main class="flex min-w-0 grow flex-col items-center pb-5">
 
-  </main>
+  @if (mensagens().length === 0) {
+    <div class="flex grow items-center justify-center">
+      <h1 class="text-5xl font-serif">Como posso ajudar?</h1>
+    </div>
+  } @else {
+    <div #lista role="log" aria-label="Mensagens"
+      class="min-h-0 w-[90%] max-w-[700px] grow overflow-y-auto py-5">
+      @for (texto of mensagens(); track $index) {
+        <p class="mb-3 ml-auto w-fit max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl bg-[#3a3c37] p-3">{{ texto }}</p>
+      }
+    </div>
+  }
+
+  <div class="flex flex-col w-[90%] max-w-[700px]">
+
+    <textarea
+      #campo
+      [value]="rascunho()"
+      (input)="rascunho.set(campo.value)"
+      (keydown)="aoPressionarTecla($event)"
+      name="campo"
+      id="mensagem"
+      class="border rounded-[7px] bg-white text-black
+             placeholder:text-[#3a3c37] w-full h-[90px]
+             p-3 resize-none"
+      placeholder="Escreva uma mensagem..."
+    ></textarea>
+
+    <p class="text-[12px] pt-2">
+      Enter envia • Shift + Enter quebra a linha
+    </p>
+
+  </div>
+
+</main>
+
 </div>
 
 <router-outlet />

@@ -18,6 +18,7 @@ def read_item(item_id: int, q: str | None = None):
     return {"item_id": item_id, "q": q}
 
 
+
 async def mandarMensagem(mensagem : str): 
     try:
         config = {
