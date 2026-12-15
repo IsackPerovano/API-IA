@@ -1,7 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 import httpx
 import os
-import asyncio
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -19,31 +20,45 @@ def read_item(item_id: int, q: str | None = None):
 
 
 
-async def mandarMensagem(mensagem : str): 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class Mensagem(BaseModel):
+    mensagem: str
+
+
+@app.post("/mensagem")
+async def enviar_mensagem(dados: Mensagem):
+    texto = dados.mensagem.strip()
+    if not texto:
+        raise HTTPException(422, "Digite uma mensagem.")
+
+    url = os.getenv("NVIDIA_API_URL")
+    chave = os.getenv("NVIDIA_API_KEY")
+    if not url or not chave:
+        raise HTTPException(503, "Serviço de IA não configurado.")
+
     try:
-        config = {
-            'url' : os.getenv("NVIDIA_API_URL"),
-            'headers' : {
-                'Content-Type': 'application/json',
-                'Authorization' : "Bearer " +  os.getenv("NVIDIA_API_KEY"),
-            },
-            "json" : {
-                'model' : 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
-                'messages' : [{
-                    'role' : 'user',
-                    "content" : mensagem,
-                }]
-            }
-        }
-
-        async with httpx.AsyncClient() as client:
-                req = await client.post(**config)
-                req.raise_for_status()
-                return req.json()
-    
-    except Exception as e:
-        print(e)
-
-
-resposta = asyncio.run(mandarMensagem("O que é Python?"))
-print(resposta)
+        async with httpx.AsyncClient(timeout=90) as client:
+            resultado = await client.post(
+                url,
+                headers={"Authorization": f"Bearer {chave}"},
+                json={
+                    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+                    "messages": [{"role": "user", "content": texto}],
+                },
+            )
+            resultado.raise_for_status()
+            resposta = resultado.json()["choices"][0]["message"]["content"]
+            if not isinstance(resposta, str) or not resposta.strip():
+                raise ValueError("Resposta vazia")
+            return {"resposta": resposta}
+    except httpx.TimeoutException:
+        raise HTTPException(504, "A IA demorou para responder.") from None
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+        raise HTTPException(502, "Não foi possível obter uma resposta da IA.") from None

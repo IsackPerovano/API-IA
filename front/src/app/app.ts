@@ -1,5 +1,12 @@
-import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, signal, viewChild } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+interface Mensagem {
+  texto: string;
+  autor: 'usuario' | 'ia';
+}
 
 const chaveHistorico = 'ponto-ia.conversas';
 
@@ -10,9 +17,12 @@ const chaveHistorico = 'ponto-ia.conversas';
   styleUrl: './app.css',
 })
 export class App {
+  private http = inject(HttpClient);
+  enviando = signal<number | null>(null);
+  erro = signal<number | null>(null);
   sidebarOpen = signal(false);
   rascunho = signal('');
-  conversas = signal<string[][]>([]);
+  conversas = signal<Mensagem[][]>([]);
   indiceAtivo = signal<number | null>(null);
   mensagens = computed(() => {
     const indice = this.indiceAtivo();
@@ -35,24 +45,41 @@ export class App {
     this.sidebarOpen.set(false);
   }
 
-  aoPressionarTecla(evento: KeyboardEvent) {
+  async aoPressionarTecla(evento: KeyboardEvent) {
     if (evento.key !== 'Enter' || evento.shiftKey || evento.isComposing) return;
 
     evento.preventDefault();
     const texto = this.rascunho().trim();
-    if (!texto) return;
+    if (!texto || this.enviando() !== null) return;
 
-    const indice = this.indiceAtivo();
-    if (indice === null) {
-      this.conversas.update(lista => [[texto], ...lista]);
+    if (this.indiceAtivo() === null) {
+      this.conversas.update(lista => [[], ...lista]);
       this.indiceAtivo.set(0);
-    } else {
-      this.conversas.update(lista =>
-        lista.map((mensagens, i) => i === indice ? [...mensagens, texto] : mensagens)
-      );
     }
-
+    const indice = this.indiceAtivo() ?? 0;
+    this.erro.set(null);
+    this.enviando.set(indice);
+    this.adicionar(indice, { texto, autor: 'usuario' });
     this.rascunho.set('');
+
+    try {
+      const { resposta } = await firstValueFrom(
+        this.http.post<{ resposta: string }>('http://localhost:8000/mensagem', {
+          mensagem: texto,
+        }),
+      );
+      this.adicionar(indice, { texto: resposta, autor: 'ia' });
+    } catch {
+      this.erro.set(indice);
+    } finally {
+      this.enviando.set(null);
+    }
+  }
+
+  private adicionar(indice: number, mensagem: Mensagem) {
+    this.conversas.update(lista =>
+      lista.map((mensagens, i) => i === indice ? [...mensagens, mensagem] : mensagens)
+    );
     this.salvarHistorico();
   }
 
@@ -61,9 +88,12 @@ export class App {
       const lista = JSON.parse(localStorage.getItem(chaveHistorico) ?? '[]');
       if (Array.isArray(lista) && lista.every(conversa =>
         Array.isArray(conversa) && conversa.length > 0 &&
-        conversa.every(texto => typeof texto === 'string')
+        conversa.every(m => typeof m === 'string' ||
+          (typeof m?.texto === 'string' && ['usuario', 'ia'].includes(m.autor)))
       )) {
-        this.conversas.set(lista);
+        this.conversas.set(lista.map((conversa: (string | Mensagem)[]) =>
+          conversa.map(m => typeof m === 'string' ? { texto: m, autor: 'usuario' } : m)
+        ));
       }
     } catch {
       console.warn('Não foi possível carregar o histórico local.');
@@ -78,12 +108,3 @@ export class App {
     }
   }
 }
-
-
-// try{
-//       const req = await fetch("https://calculadora-dosimetria-penal.onrender.com/server.php", {
-//       method: "POST",
-//       headers: {'Content-Type': 'application/json'},
-//       body: JSON.stringify(obj),
-//     });
-//     if (!req.ok) {throw new Error(`Erro na resposta do servidor: ${req.status}`)}

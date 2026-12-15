@@ -28,7 +28,7 @@
         class="mt-2 block w-[90%] truncate rounded-xl p-3 text-left hover:bg-[#3a3c37]"
         [class.text-orange-400]="indiceAtivo() === $index"
         (click)="abrirConversa($index)"
-      >{{ conversa[0] }}</button>
+      >{{ conversa[0].texto }}</button>
     }
   </aside>
 
@@ -42,14 +42,19 @@
   } @else {
     <div #lista role="log" aria-label="Mensagens"
       class="min-h-0 w-[90%] max-w-[700px] grow overflow-y-auto py-5">
-      @for (texto of mensagens(); track $index) {
-        <p class="mb-3 ml-auto w-fit max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl bg-[#3a3c37] p-3">{{ texto }}</p>
+      @for (mensagem of mensagens(); track $index) {
+        <p [class.ml-auto]="mensagem.autor === 'usuario'" class="mb-3 w-fit max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl bg-[#3a3c37] p-3">{{ mensagem.texto }}</p>
       }
     </div>
   }
 
   <div class="flex flex-col w-[90%] max-w-[700px]">
 
+    @if (enviando() !== null) {
+      <p role="status">Aguardando resposta da IA…</p>
+    } @else if (erro() !== null && erro() === indiceAtivo()) {
+      <p role="alert">Falha ao obter resposta. Envie a mensagem novamente.</p>
+    }
     <textarea
       #campo
       [value]="rascunho()"
