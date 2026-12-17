@@ -216,4 +216,4 @@ A documentação interativa gerada pelo FastAPI está disponível em http://loca
 
 ## Autor
 
-**Isack Perovano dos Santos** — [GitHub](https://github.com/IsackPerovano)
+**Isack Perovano** — [GitHub](https://github.com/IsackPerovano)
